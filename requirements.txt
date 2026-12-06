@@ -1,0 +1,12 @@
+# core (enough for retrieval=bm25, all statistics and the offline test suite)
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+pyyaml>=6.0
+matplotlib>=3.8
+pytest>=8.0
+# dense retrieval (retrieval.method = dense | hybrid_rrf)
+torch>=2.2
+transformers>=4.40
+# optional: run the graphs under LangGraph instead of cdsa.orchestrator
+# langgraph>=0.2

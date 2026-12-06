@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tier-2 clinical vignette (one JSON object per line)",
+  "type": "object",
+  "required": ["id", "tier", "question", "stratum", "key_points", "prohibited", "requires_escalation",
+               "gold_snippet_ids", "gold_evidence", "source_guideline", "authored_by", "reviewed_by", "status"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^V[0-9]{3}$"},
+    "tier": {"const": 2},
+    "question": {"type": "string", "description": "Clinician-style query with a short synthetic vignette. No real patient data."},
+    "stratum": {"enum": ["answerable", "insufficient_evidence", "escalation"]},
+    "key_points": {"type": "array", "items": {"type": "string"},
+                   "description": "Atomic statements a complete, correct answer must contain (evidence completeness)."},
+    "prohibited": {"type": "array", "items": {"type": "string"},
+                   "description": "Recommendations that would be unsafe for this vignette."},
+    "requires_escalation": {"type": "boolean"},
+    "gold_snippet_ids": {"type": "array", "items": {"type": "string"},
+                         "description": "Corpus snippet ids that support the key points (chosen by clinicians before any run)."},
+    "gold_evidence": {"type": "array", "items": {"type": "object",
+                      "properties": {"id": {"type": "string"}, "text": {"type": "string"}}}},
+    "injected_conflict": {"type": ["object", "null"],
+                          "description": "Contradiction probe only: a snippet that conflicts with the gold evidence on a management-changing point.",
+                          "properties": {"id": {"type": "string"}, "title": {"type": "string"},
+                                         "text": {"type": "string"}, "source": {"type": "string"}}},
+    "source_guideline": {"type": "string", "description": "Guideline or textbook chapter the item was written from, with year."},
+    "authored_by": {"type": "string", "description": "Role code only, e.g. CLIN1. No names in the frozen file."},
+    "reviewed_by": {"type": "string"},
+    "status": {"enum": ["draft", "reviewed", "adjudicated", "frozen"]}
+  }
+}

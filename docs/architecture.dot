@@ -1,0 +1,31 @@
+// Figure 1. Agent graph of the full system (arm D) and the study arms.
+// Render: dot -Tpng -Gdpi=400 docs/architecture.dot -o figure1_architecture.png
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=10, nodesep=0.3, ranksep=0.22, pad=0.08, newrank=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#555555", fontname="Helvetica", fontsize=10, margin="0.10,0.04", width=2.1];
+  edge  [color="#555555", arrowsize=0.6, fontname="Helvetica", fontsize=9];
+
+  q   [label="Clinical query", shape=note, fillcolor="#FFFFFF"];
+  int [label="Query interpreter\nPICO, subqueries, red flags"];
+  ret [label="Retriever\nBM25 + MedCPT, fused (RRF), k = 8"];
+  kb  [label="Evidence corpus\nMedRAG textbooks + StatPearls", shape=cylinder, fillcolor="#FFFFFF", width=1.9];
+  rea [label="Evidence-grounded reasoner\nclaims with citations"];
+  ver [label="Independent verifier\nclaim-level support check\n(returns draft for one revision)", fillcolor="#DCE9F5", color="#2F5F8A"];
+  saf [label="Safety agent\nLLM review + red-flag rules", fillcolor="#DCE9F5", color="#2F5F8A"];
+  gate[label="Escalate?", shape=diamond, fillcolor="#FFFFFF", width=1.2, height=0.5];
+  out [label="Answer to clinician (D-auto)", fillcolor="#FFFFFF"];
+  hum [label="Clinician review (D+H)\napprove / edit / reject", fillcolor="#FCE9D9", color="#B5651D", width=1.9];
+
+  q -> int -> ret -> rea -> ver -> saf -> gate;
+  kb -> ret [style=dashed, arrowhead=none];
+  ver -> rea [style=dashed];
+  gate -> out [label="  no"];
+  gate -> hum [label="yes  "];
+  hum -> out;
+  {rank=same; ret; kb}
+  {rank=same; out; hum}
+
+  leg [shape=box, style="rounded", color="#BBBBBB", fontsize=9, width=2.4, label="Study arms (same backbone,\lcorpus and context size k)\l\lA    LLM only\lB    retrieve, then answer\lC    interpreter, retriever, reasoner\lD_V  C + verifier\lD_S  C + safety agent\lD    C + verifier + safety + gate\lD+H  D after clinician review\l"];
+  {rank=same; int; leg}
+  int -> leg [style=invis];
+}

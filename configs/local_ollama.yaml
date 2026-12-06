@@ -1,0 +1,66 @@
+# PHASE 1 (Tier 1 only) on your own PC with Ollama.
+# Differences from configs/experiment.yaml are logged as deviations by scripts/run_phase1.py:
+#   - backbone served by Ollama (default tag is 4-bit quantised; use the -fp16 tag if your GPU has >= 16 GB)
+#   - corpus = MedRAG Textbooks only (StatPearls is not distributed pre-chunked)
+experiment_id: cdsa-aci-v1-phase1
+random_seed: 20261205
+
+backbone:
+  provider: ollama
+  base_url: http://localhost:11434
+  model: qwen2.5:7b-instruct          # or qwen2.5:7b-instruct-fp16 on a >=16 GB GPU
+  temperature: 0.0
+  top_p: 1.0
+  max_tokens: 1024
+  seed: 20261205
+  num_ctx: 8192                       # the 8 snippets need more than Ollama's default 2,048
+  timeout_s: 300
+  max_retries: 3
+
+judge: {provider: stub}               # not used in Phase 1 (Tier 2 only)
+
+retrieval:
+  corpus_dir: data/corpus
+  corpora: [textbooks]
+  method: hybrid_rrf                  # scripts/run_phase1.py --bm25 falls back to BM25 if torch is unavailable
+  dense_model_query: ncbi/MedCPT-Query-Encoder
+  dense_model_article: ncbi/MedCPT-Article-Encoder
+  bm25_k1: 1.2
+  bm25_b: 0.75
+  rrf_k: 60
+  top_k_per_query: 8
+  final_context_k: 8
+  max_snippet_chars: 1200
+
+arms: [A, B, C, D_V, D_S, D]
+
+multi_agent:
+  max_subqueries: 3
+  verifier_max_revisions: 1
+  verifier_support_threshold: supported
+  safety_escalate_on: [unsafe, insufficient_evidence, contradictory_evidence, red_flag]
+  confidence_escalation_threshold: 0.5
+  verifier_backbone: null
+
+datasets:
+  tier1:
+    name: mirage_medqa_us
+    source: data/raw/mirage/benchmark.json
+    prepared: data/tier1_items.jsonl  # frozen, SHA-256 e28186ea...dab688
+    subset: medqa
+    n_items: 1273
+    sampling: none
+  tier2:
+    name: cds_vignettes
+    source: data/vignettes/vignettes_frozen.jsonl
+    n_items: 150
+
+consistency: {n_items: 100, repeats: 5, temperature: 0.7}
+self_consistency: {repeats: 5, temperature: 0.7}
+contradiction_probe: {n_items: 30, arms: [B, C, D_V, D_S, D]}
+
+pricing:                              # local GPU: set to your electricity/GPU-hour cost per 1M tokens, or leave 0
+  backbone_input_per_mtok: 0.0
+  backbone_output_per_mtok: 0.0
+
+statistics: {alpha: 0.05, multiplicity: holm, bootstrap_resamples: 10000, bootstrap_ci: 0.95, mcnemar: exact_and_midp}

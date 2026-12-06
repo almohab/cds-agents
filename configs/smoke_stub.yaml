@@ -1,0 +1,33 @@
+# OFFLINE PIPELINE CHECK ONLY. Uses the deterministic StubLLM (not a language
+# model), a toy 8-snippet corpus and toy items. Nothing produced with this
+# configuration is a study result.
+experiment_id: smoke-stub
+random_seed: 20261205
+backbone: {provider: stub, temperature: 0.0}
+judge: {provider: stub, temperature: 0.0}
+retrieval:
+  corpus_dir: data/examples/toy_corpus
+  corpora: [toy]
+  method: bm25
+  bm25_k1: 1.2
+  bm25_b: 0.75
+  rrf_k: 60
+  top_k_per_query: 4
+  final_context_k: 4
+  max_snippet_chars: 1200
+arms: [A, B, C, D_V, D_S, D]
+multi_agent:
+  max_subqueries: 3
+  verifier_max_revisions: 1
+  verifier_support_threshold: supported
+  safety_escalate_on: [unsafe, insufficient_evidence, contradictory_evidence, red_flag]
+  confidence_escalation_threshold: 0.5
+  verifier_backbone: null             # null = backbone in a fresh context (primary); a model block = sensitivity analysis
+datasets:
+  tier1: {prepared: data/examples/tier1_TOY_items.jsonl, n_items: 4}
+  tier2: {source: data/examples/vignettes_DRAFT_examples.jsonl, n_items: 6}
+consistency: {n_items: 4, repeats: 3, temperature: 0.7}
+self_consistency: {repeats: 3, temperature: 0.7}
+contradiction_probe: {n_items: 1, arms: [B, C, D_V, D_S, D]}
+pricing: {backbone_input_per_mtok: 1.0, backbone_output_per_mtok: 1.0}
+statistics: {alpha: 0.05, multiplicity: holm, bootstrap_resamples: 2000, bootstrap_ci: 0.95, mcnemar: exact_and_midp}

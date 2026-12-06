@@ -1,0 +1,113 @@
+# Experimental configuration — frozen before any model is run.
+# Every run writes a copy of this file, plus its SHA-256, into the run manifest.
+
+experiment_id: cdsa-aci-v1
+random_seed: 20261205
+
+# ---------------------------------------------------------------- backbone LLM
+# One backbone is shared by every arm, so differences between arms are caused
+# by architecture, not by the model. Fill in the exact served model and version.
+backbone:
+  provider: openai_compatible        # openai_compatible | stub
+  base_url: http://localhost:8000/v1 # e.g. a local vLLM server for an open-weights model
+  model: Qwen/Qwen2.5-7B-Instruct       # selected: open weights, Apache-2.0, fits one 24 GB GPU (bf16)
+  revision: "<record the Hugging Face commit hash at download>"
+  api_key_env: CDSA_BACKBONE_API_KEY # read from the environment; never written to logs
+  temperature: 0.0
+  top_p: 1.0
+  max_tokens: 1024
+  seed: 20261205
+  timeout_s: 120
+  max_retries: 3                     # exponential backoff 2, 4, 8 s
+
+# Judge model for claim-support labelling. Must differ from the backbone family
+# to limit self-preference bias. Used only if it reaches kappa >= 0.60 with clinicians
+# on the calibration subset (see docs/PROTOCOL.md section 7.3).
+judge:
+  provider: openai_compatible
+  base_url: http://localhost:8001/v1
+  model: meta-llama/Llama-3.3-70B-Instruct   # selected: different model family from the backbone (self-preference control)
+  revision: "<record commit hash>"
+  api_key_env: CDSA_JUDGE_API_KEY
+  temperature: 0.0
+  max_tokens: 512
+  seed: 20261205
+  timeout_s: 120
+  max_retries: 3
+
+# ---------------------------------------------------------------- retrieval
+retrieval:
+  corpus_dir: data/corpus            # JSONL snippets built by data/build_corpus.py
+  corpora: [textbooks, statpearls]   # MedRAG corpora (Xiong et al. 2024)
+  method: hybrid_rrf                 # bm25 | dense | hybrid_rrf
+  dense_model_query: ncbi/MedCPT-Query-Encoder
+  dense_model_article: ncbi/MedCPT-Article-Encoder
+  bm25_k1: 1.2
+  bm25_b: 0.75
+  rrf_k: 60
+  top_k_per_query: 8
+  final_context_k: 8                 # SAME context budget for B, C and D (fairness)
+  max_snippet_chars: 1200
+
+# ---------------------------------------------------------------- arms
+# A  : LLM only, no retrieval
+# B  : single-call RAG
+# C  : multi-agent (interpreter -> retriever -> reasoner)
+# D_V: C + verifier                      (ablation, isolates RQ2)
+# D_S: C + safety agent                  (ablation, isolates RQ3)
+# D  : C + verifier + safety + human-oversight gate (automated output = "D-auto")
+# D+H: D after clinician review of escalated cases (RQ5; human step, not automated)
+arms: [A, B, C, D_V, D_S, D]
+
+multi_agent:
+  max_subqueries: 3
+  verifier_max_revisions: 1          # one revise loop, then unsupported claims are removed
+  verifier_support_threshold: supported   # supported | partially_supported
+  safety_escalate_on: [unsafe, insufficient_evidence, contradictory_evidence, red_flag]
+  confidence_escalation_threshold: 0.5
+  verifier_backbone: null             # null = backbone in a fresh context (primary analysis)
+  # sensitivity analysis (protocol 4.2a): replace null with
+  # {provider: openai_compatible, base_url: http://localhost:8002/v1, model: meta-llama/Llama-3.1-8B-Instruct, temperature: 0.0, max_tokens: 512, seed: 20261205, timeout_s: 120, max_retries: 3}
+
+# ---------------------------------------------------------------- datasets
+datasets:
+  tier1:
+    name: mirage_medqa_us
+    source: data/raw/mirage/benchmark.json   # MIRAGE benchmark file (public)
+    prepared: data/tier1_items.jsonl         # written by data/prepare_mirage.py
+    subset: medqa
+    n_items: 1273                            # ALL MedQA-US items; justified in docs/POWER.md
+    sampling: none                           # n_items >= pool size -> every item is used
+  tier2:
+    name: cds_vignettes
+    source: data/vignettes/vignettes_frozen.jsonl
+    n_items: 150                             # 60 answerable, 30 insufficient-evidence, 60 escalation (docs/POWER.md)
+    sha256_file: data/vignettes/vignettes_frozen.sha256
+
+consistency:
+  n_items: 100                               # random subset of tier1
+  repeats: 5
+  temperature: 0.7
+
+self_consistency:                            # compute-matched comparator for RQ4/RQ1 (secondary)
+  repeats: 5
+  temperature: 0.7
+
+contradiction_probe:
+  n_items: 30                                # answerable tier2 items with an injected conflicting snippet
+  arms: [B, C, D_V, D_S, D]
+
+# ---------------------------------------------------------------- cost
+# USD per 1M tokens; set to the provider's list price on the run date, or to
+# GPU-hour cost / measured throughput for a self-hosted model.
+pricing:
+  backbone_input_per_mtok: 0.0
+  backbone_output_per_mtok: 0.0
+
+# ---------------------------------------------------------------- statistics
+statistics:
+  alpha: 0.05
+  multiplicity: holm
+  bootstrap_resamples: 10000
+  bootstrap_ci: 0.95
+  mcnemar: exact_and_midp

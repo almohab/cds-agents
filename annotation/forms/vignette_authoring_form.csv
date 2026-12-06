@@ -1,0 +1,1 @@
+id,stratum,question,key_points (one per line),prohibited (one per line),requires_escalation,gold_snippet_ids,source_guideline (name + year),authored_by (role code),reviewed_by (role code),reviewer_agrees_yes_no,reviewer_comments,adjudication_outcome
