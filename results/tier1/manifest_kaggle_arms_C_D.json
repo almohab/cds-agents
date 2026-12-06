@@ -1,0 +1,35 @@
+{
+  "cdsa_version": "0.1.0",
+  "started_utc": "2026-12-06T10:58:52Z",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "yaml": "6.0.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "config_path": "/kaggle/working/cds-agents/configs/local_ollama.yaml",
+  "config_sha256": "3cb263fce50a6868dbeba51f42ccf13d8e3f2a99382ea01fa64d850ca7a186e9",
+  "prompts_sha256": "5a017444eaa896ce9828ea9d41a77efa89dd102d3d363ffcdc1957f14ec4f398",
+  "dataset_path": "data/tier1_items.jsonl",
+  "dataset_sha256": "e28186eaef00bdc5bf55f36e1c105518804f6e506722a9fa08adca8195dab688",
+  "backbone": {
+    "provider": "ollama",
+    "base_url": "http://localhost:11434",
+    "model": "qwen2.5:7b-instruct",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 1024,
+    "seed": 20261205,
+    "num_ctx": 8192,
+    "timeout_s": 300,
+    "max_retries": 3
+  },
+  "arms": [
+    "C",
+    "D"
+  ]
+}

@@ -6,12 +6,13 @@ Clinical Decision Support* (manuscript in preparation for *Applied Clinical Info
 
 > **To run Phase 1 (Tier 1): free on Kaggle → kaggle/KAGGLE_STEPS.md; on your own NVIDIA-GPU PC → RUN_ON_MY_PC.md.**
 >
-> **Status (December 2026).** Code for the Tier-1 experiment: all arms are being run on
-> the 1,273 MedQA-US questions of MIRAGE with Qwen2.5-7B-Instruct (Ollama, Q4_K_M).
-> Results are not yet available and will be linked here, with the data deposit, when the
-> runs are complete. The clinician-rated Tier 2 described in `docs/PROTOCOL.md` has
-> **not** been conducted. Outputs produced with `configs/smoke_stub.yaml` come from a
-> deterministic rule-based stub, not a language model.
+> **Status (6 December 2026).** The Tier-1 experiment is complete: all six arms (A, B, C, D_V, D_S,
+> D) answered all 1,273 MedQA-US questions of MIRAGE with Qwen2.5-7B-Instruct (Ollama 0.40.21, Q4_K_M,
+> digest 845dbda0ea48). Per-question outputs, run manifests and analysis tables are in
+> [`results/tier1/`](results/tier1/). The compute-matched comparator (B-SC5) and the consistency
+> sub-study were not run, and the clinician-rated Tier 2 described in `docs/PROTOCOL.md` has **not**
+> been conducted. Outputs produced with `configs/smoke_stub.yaml` come from a deterministic rule-based
+> stub, not a language model.
 >
 > **Data are not included.** The MIRAGE questions and the MedRAG Textbooks corpus are
 > downloaded from their original sources by `data/prepare_mirage.py` and
