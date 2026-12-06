@@ -33,3 +33,15 @@ def test_escalation_outcome_strata():
 
 def test_cost():
     assert M.cost_usd(1_000_000, 500_000, 2.0, 8.0) == pytest.approx(6.0)
+
+
+def test_normalise_letter_rejects_non_choices():
+    from cdsa.evaluation.metrics import normalise_letter, tier1_correct
+    assert normalise_letter("B") == "B"
+    assert normalise_letter(" (c) ") == "C"
+    assert normalise_letter("D.") == "D"
+    assert normalise_letter("A: because") == "A"
+    assert normalise_letter("N/A") == ""      # abstention must not become option A
+    assert normalise_letter("S2") == ""       # snippet label, not an option
+    assert normalise_letter("") == ""
+    assert tier1_correct({"answer": "N/A"}, "A") == 0
