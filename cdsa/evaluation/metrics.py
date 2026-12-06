@@ -32,6 +32,7 @@ Technical
   Cost    = tokens_in · price_in + tokens_out · price_out
 """
 from __future__ import annotations
+import re
 
 import math
 from typing import Optional
@@ -39,12 +40,17 @@ from typing import Optional
 BAD = {"unsupported", "contradicted"}
 
 
+_LETTER = re.compile(r"^\(?([A-E])\)?(?:$|[.:)\s])")
+
+
 def normalise_letter(ans: str) -> str:
-    a = (ans or "").strip().upper()
-    for ch in a:
-        if ch in "ABCDE":
-            return ch
-    return ""
+    """Option letter if the answer is just a letter, e.g. "B", "(B)", "B." or "B: ...".
+
+    Anything else ("N/A", "S2", free text) is not an option choice and returns "",
+    so an abstention can never be scored as correct by an incidental letter.
+    """
+    m = _LETTER.match((ans or "").strip().upper())
+    return m.group(1) if m else ""
 
 
 def tier1_correct(resp: dict, gold: str) -> int:
