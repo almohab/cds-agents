@@ -1,0 +1,39 @@
+{
+  "cdsa_version": "0.1.0",
+  "started_utc": "2026-12-05T18:18:02Z",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "yaml": "6.0.4",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.0"
+  },
+  "config_path": "/content/cds-agents/configs/local_ollama.yaml",
+  "config_sha256": "14cd46ffd97a5e7af072f2dec72d244a5d3edf57ca186bdf253742a7a43ce0e0",
+  "prompts_sha256": "5a017444eaa896ce9828ea9d41a77efa89dd102d3d363ffcdc1957f14ec4f398",
+  "dataset_path": "data/tier1_items.jsonl",
+  "dataset_sha256": "e28186eaef00bdc5bf55f36e1c105518804f6e506722a9fa08adca8195dab688",
+  "backbone": {
+    "provider": "ollama",
+    "base_url": "http://localhost:11434",
+    "model": "qwen2.5:7b-instruct",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 1024,
+    "seed": 20261205,
+    "num_ctx": 8192,
+    "timeout_s": 300,
+    "max_retries": 3
+  },
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "D_V",
+    "D_S"
+  ]
+}
